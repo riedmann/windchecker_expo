@@ -1,61 +1,56 @@
-import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
-} from "@react-navigation/native";
-import { useFonts } from "expo-font";
+import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
+import LoginScreen from "@/components/LoginScreen";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { FavoritesProvider } from "@/lib/favorites";
+import { SpotsProvider } from "@/lib/spots";
+import { C } from "@/lib/theme";
+import { UnitProvider } from "@/lib/units";
 
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { FavoritesProvider } from "@/context/FavoritesContext";
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
-  });
+const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: C.bg } };
+
+function Root() {
+  const { ready } = useAuth();
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
+    if (ready !== null) SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (!loaded) {
-    return null;
-  }
+  if (ready === null) return null;
+  if (!ready) return <LoginScreen />;
 
   return (
-    <FavoritesProvider>
-      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-        <Stack>
-          <Stack.Screen
-            name="(tabs)"
-            options={{ headerShown: true, headerTitle: "Spots" }}
-          />
-          <Stack.Screen
-            name="details"
-            //@ts-ignore
-            options={({ route }) => ({
-              headerBackButtonMenuEnabled: true,
-              headerShown: true,
-              headerTitle:
-                route.params && "name" in route.params
-                  ? route.params.name
-                  : "Spot Details",
-            })}
-          />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style="auto" />
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="spot/[id]/index" />
+      <Stack.Screen name="spot/[id]/history" />
+      <Stack.Screen name="+not-found" />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={theme}>
+        <AuthProvider>
+          <SpotsProvider>
+            <FavoritesProvider>
+              <UnitProvider>
+                <Root />
+              </UnitProvider>
+            </FavoritesProvider>
+          </SpotsProvider>
+        </AuthProvider>
+        <StatusBar style="dark" />
       </ThemeProvider>
-    </FavoritesProvider>
+    </GestureHandlerRootView>
   );
 }
