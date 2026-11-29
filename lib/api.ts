@@ -82,6 +82,7 @@ export const getSnow = (lat: number, lon: number, station?: string | null) =>
   apiFetch(`/api/snow?${qs({ lat, lon, station })}`);
 export const getWindStations = () => apiFetch<any[]>("/api/wind-stations");
 export const getWindForecast = (lat: number, lon: number) => apiFetch(`/api/wind-forecast?${qs({ lat, lon })}`);
+export const getPrecipForecast = (lat: number, lon: number) => apiFetch(`/api/precip-forecast?${qs({ lat, lon })}`);
 export const getHistoryImages = (spotId: number) =>
   apiFetch<{ images?: { url: string; date: string }[] }>(`/api/images?name=${spotId}`).then((j) =>
     (j.images ?? []).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)),

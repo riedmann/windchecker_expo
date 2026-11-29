@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { SvgXml } from "react-native-svg";
+// SvgCss (not SvgXml) applies the <style> classes the meteoblue SVGs use for their colours
+import { SvgCss } from "react-native-svg/css";
 import { pictoUrl } from "@/lib/weather";
 
 // Meteoblue pictograms are SVGs: fetch each one once and keep it in memory
@@ -29,5 +30,5 @@ export default function Picto({ code, isDay, size = 32 }: { code: number; isDay:
     };
   }, [url]);
 
-  return <View style={{ width: size, height: size }}>{xml && <SvgXml xml={xml} width={size} height={size} />}</View>;
+  return <View style={{ width: size, height: size }}>{xml && <SvgCss xml={xml} width={size} height={size} />}</View>;
 }

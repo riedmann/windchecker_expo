@@ -1,14 +1,14 @@
 import { useMemo, useRef } from "react";
 import { Text, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
-import { API_BASE, getWindForecast, getWindStations } from "@/lib/api";
+import { API_BASE, getPrecipForecast, getWindForecast, getWindStations } from "@/lib/api";
 import { C } from "@/lib/theme";
 import { mapHtml } from "./mapHtml";
 import { Card, SectionTitle } from "./ui";
 
 type Props = { lat: number | null; lon: number | null; name: string; winter: boolean };
 
-/** Map with rain radar (+ wind measurements and wind forecast for summer spots). */
+/** Map with rain radar + 24 h precipitation forecast (+ wind measurements and wind forecast for summer spots). */
 export default function RadarSection({ lat, lon, name, winter }: Props) {
   const ref = useRef<WebView>(null);
   const showWind = !winter;
@@ -26,6 +26,11 @@ export default function RadarSection({ lat, lon, name, winter }: Props) {
       msg = JSON.parse(e.nativeEvent.data);
     } catch {
       return;
+    }
+    if (msg.type === "ready" && lat != null && lon != null) {
+      getPrecipForecast(lat, lon)
+        .then((p) => send("setPrecip", p))
+        .catch(() => send("setPrecip", null));
     }
     if (msg.type === "ready" && showWind) {
       getWindStations()
@@ -45,8 +50,8 @@ export default function RadarSection({ lat, lon, name, winter }: Props) {
         title={winter ? "Regenradar" : "Wind & Regenradar"}
         subtitle={
           winter
-            ? "Niederschlag der letzten 2 Stunden als Animation"
-            : "Aktuelle Windmessungen (Schweiz, Deutschland, Vorarlberg), Regenradar und Windprognose für 48 Stunden"
+            ? "Regenradar der letzten 2 Stunden, danach Niederschlagsprognose für 24 Stunden"
+            : "Windmessungen (Schweiz, Deutschland, Vorarlberg), Regenradar mit 24-h-Niederschlagsprognose und Windprognose für 48 Stunden"
         }
       />
       <Card style={{ padding: 0, overflow: "hidden" }}>
