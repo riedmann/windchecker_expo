@@ -1,3 +1,5 @@
+import { SOURCES } from "@/lib/sources";
+
 /**
  * Leaflet page for the spot map (runs inside a WebView).
  * Same features as the website's RadarMap.tsx:
@@ -203,11 +205,11 @@ export function mapHtml(o: { lat: number; lon: number; name: string; showWind: b
     $("legend").innerHTML=isNow
       ? (inFc
           ? '<span>Regen <span class="bar" style="width:80px;background:'+rainGradient+'"></span></span> <span>Schnee <span class="bar" style="width:55px;background:'+snowGradient+'"></span> leicht → stark</span>'
-            +'<br>Niederschlagsprognose: Open-Meteo (DWD ICON) – Modell, kein Radar'
+            +'<br>Niederschlagsprognose: ${SOURCES.icon} – Modell, kein Radar'
           : '<span>Niederschlag <span class="bar" style="background:linear-gradient(to right,#7dd3fc,#fde047 60%,#dc2626)"></span> stark</span>'
         +(SHOW_WIND&&layers.wind?' · '+(shown.length?"Kreise: Wind km/h, Pfeil = Windrichtung":stations.length?"Keine Messstation im Umkreis von 70 km":""):"")
-        +'<br>Radar: RainViewer (letzte 2 h)'+(SHOW_WIND?" · Wind: MeteoSchweiz, DWD, GeoSphere Austria":""))
-      : '0 <span class="bar" style="width:130px;background:'+legendGradient+'"></span> 70 km/h · Pfeil = Windrichtung<br>Prognose: Open-Meteo (DWD ICON)';
+        +'<br>Radar: ${SOURCES.radar} (letzte 2 h)'+(SHOW_WIND?" · Wind gemessen: ${SOURCES.windStations}":""))
+      : '0 <span class="bar" style="width:130px;background:'+legendGradient+'"></span> 70 km/h · Pfeil = Windrichtung<br>Windprognose: ${SOURCES.icon}';
   }
   $("play").onclick=function(){if(mode==="now")playing=!playing;else fPlaying=!fPlaying;render();loop()};
   $("range").oninput=function(e){var v=Number(e.target.value);if(mode==="now"){playing=false;idx=v}else{fPlaying=false;fIdx=v}render();loop()};

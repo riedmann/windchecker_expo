@@ -20,6 +20,7 @@ import {
 import Gradient from "./Gradient";
 import Picto from "./Picto";
 import { Chip, FavoriteButton, Pulse, UnitToggle, WindArrow } from "./ui";
+import { SOURCES } from "@/lib/sources";
 
 type Status = "loading" | "ok" | "nopos" | "error";
 
@@ -66,6 +67,7 @@ export function SummerHero({
     <Gradient colors={SUMMER_HERO} style={s.hero}>
       <View style={[s.glow, { backgroundColor: "rgba(34,211,238,0.07)" }]} />
       <Title spot={spot} />
+      <Text style={[s.source, { marginTop: -6 }]}>Daten: {SOURCES.meteoblue}</Text>
 
       {now ? (
         <View style={{ gap: 12 }}>
@@ -160,7 +162,7 @@ export function WinterHero({
             </View>
             {snow?.station && snow.current && (
               <Text style={s.small}>
-                Schneehöhe {snow.station.name} ({snow.station.altitude} m) · {clock(snow.current.t)} Uhr
+                Gemessen: {snow.station.name} ({snow.station.altitude} m) · {clock(snow.current.t)} Uhr · GeoSphere Austria
               </Text>
             )}
           </View>
@@ -190,6 +192,12 @@ export function WinterHero({
         <Placeholder status={status} />
       )}
       {status === "ok" && <Text style={s.small}>{snowLabel(s24)}</Text>}
+      {status === "ok" && (
+        <Text style={s.source}>
+          Neuschnee-Prognose: {SOURCES.meteoblue}
+          {depth != null && " · Schneehöhe-Prognose = Messung + Neuschnee − Schmelze"}
+        </Text>
+      )}
     </Gradient>
   );
 }
@@ -227,6 +235,7 @@ const s = StyleSheet.create({
   bigUnit: { fontSize: 14, fontWeight: "600", color: "rgba(255,255,255,0.6)" },
   temp: { fontSize: 24, fontWeight: "800", color: "#fff" },
   small: { fontSize: 12, color: "rgba(255,255,255,0.6)" },
+  source: { fontSize: 10, color: "rgba(255,255,255,0.45)" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   trend: { flexDirection: "row", alignItems: "center", gap: 3, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   trendText: { fontSize: 11, fontWeight: "800", color: "#0f172a" },

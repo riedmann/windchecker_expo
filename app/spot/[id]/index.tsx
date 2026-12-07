@@ -1,7 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ForecastSection from "@/components/ForecastSection";
 import { SummerHero, WinterHero } from "@/components/Hero";
@@ -10,6 +10,7 @@ import { ItemSection, Lightbox } from "@/components/MediaSections";
 import RadarSection from "@/components/RadarMap";
 import SnowSection from "@/components/SnowSection";
 import { getMeteoblue, getSnow, getSpot } from "@/lib/api";
+import { SOURCE_DETAILS } from "@/lib/sources";
 import { useSpots } from "@/lib/spots";
 import { C } from "@/lib/theme";
 import type { Item, Spot } from "@/lib/types";
@@ -168,7 +169,17 @@ export default function SpotScreen() {
 
           {winter ? (
             <View {...mark("schnee")}>
-              <SnowSection days={days} hours={hours} nowIdx={nowIdx} status={status} elevation={elevation} snow={snow} />
+              <SnowSection
+                days={days}
+                hours={hours}
+                nowIdx={nowIdx}
+                status={status}
+                elevation={elevation}
+                snow={snow}
+                lat={lat}
+                lon={lon}
+                spotHeight={spot.asl ?? elevation}
+              />
             </View>
           ) : (
             <View {...mark("prognose")}>
@@ -208,7 +219,17 @@ export default function SpotScreen() {
             <HistoryStrip spotId={spot.id} />
           </View>
 
-          <Text style={s.credit}>Wetterdaten: meteoblue</Text>
+          <View style={s.sources}>
+            <Text style={s.sourcesTitle}>Datenquellen & Wettermodelle</Text>
+            {SOURCE_DETAILS.map((d) => (
+              <Text key={d.name} style={s.credit}>
+                <Text style={s.sourceLink} onPress={() => Linking.openURL(d.href)}>
+                  {d.name}
+                </Text>
+                : {d.text}
+              </Text>
+            ))}
+          </View>
         </View>
       </ScrollView>
 
@@ -244,5 +265,8 @@ const s = StyleSheet.create({
   },
   navItem: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 12 },
   navText: { fontSize: 13, fontWeight: "700", color: "#475569" },
-  credit: { textAlign: "center", fontSize: 11, color: C.textFaint },
+  sources: { backgroundColor: "rgba(255,255,255,0.6)", borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, gap: 3 },
+  sourcesTitle: { fontSize: 12, fontWeight: "600", color: C.textMuted, marginBottom: 2 },
+  credit: { fontSize: 11, lineHeight: 15, color: C.textMuted },
+  sourceLink: { fontWeight: "600", textDecorationLine: "underline" },
 });
