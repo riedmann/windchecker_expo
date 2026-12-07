@@ -7,9 +7,10 @@ import { ComboChart } from "./charts";
 import Gradient from "./Gradient";
 import Picto from "./Picto";
 import { Card, Pulse, SectionTitle, UnitToggle, WindArrow } from "./ui";
+import { SOURCES } from "@/lib/sources";
 
-/** km/h threshold from which the chart marks wind as "kitebar" (~12 kn) */
-const KITE_KMH = 22;
+/** km/h threshold from which the chart marks wind as "Wing Alarm" (~10 kn) */
+const KITE_KMH = 18;
 
 type Props = { days: DaySummary[]; hours: Hour[]; nowIdx: number; status: string };
 
@@ -53,7 +54,7 @@ export default function ForecastSection({ days, hours, nowIdx, status }: Props) 
   if (status !== "ok") {
     return (
       <View>
-        <SectionTitle title="Wind-Prognose" subtitle="Meteoblue · 7 Tage" />
+        <SectionTitle title="Wind-Prognose" subtitle={`${SOURCES.meteoblue} · 7 Tage`} />
         <Card>
           {status === "loading" ? (
             <Pulse style={{ height: 220 }} />
@@ -83,7 +84,7 @@ export default function ForecastSection({ days, hours, nowIdx, status }: Props) 
 
   return (
     <View>
-      <SectionTitle title="Wind-Prognose" subtitle="Meteoblue · stündlich · 7 Tage" right={<UnitToggle />} />
+      <SectionTitle title="Wind-Prognose" subtitle={`${SOURCES.meteoblue} · stündlich · 7 Tage`} right={<UnitToggle />} />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days} style={s.daysScroll}>
         <DayCard active={sel === "week"} onPress={() => setSel("week")}>
@@ -140,7 +141,7 @@ export default function ForecastSection({ days, hours, nowIdx, status }: Props) 
           }
           separators={separators}
           nowIndex={nowIndex}
-          hLine={{ value: kiteLine, color: C.emerald, label: "kitebar" }}
+          hLine={{ value: kiteLine, color: C.emerald, label: "Wing Alarm" }}
         />
 
         {sel !== "week" && (

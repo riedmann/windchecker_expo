@@ -15,7 +15,9 @@ import {
 import { ComboChart, DepthChart } from "./charts";
 import Gradient from "./Gradient";
 import Picto from "./Picto";
+import SnowlineChart from "./SnowlineChart";
 import { Pulse, SectionTitle, WindArrow } from "./ui";
+import { SOURCES } from "@/lib/sources";
 
 type Props = {
   days: DaySummary[];
@@ -24,6 +26,10 @@ type Props = {
   status: string;
   elevation?: number;
   snow: SnowObservation | null;
+  lat?: number | null;
+  lon?: number | null;
+  /** spot altitude for the snowfall-line chart */
+  spotHeight?: number | null;
 };
 
 // local date of a timestamp → short weekday
@@ -43,7 +49,8 @@ function SnowDepth({ snow, hours, nowIdx }: { snow: SnowObservation; hours: Hour
       <Text style={s.caption}>SCHNEEHÖHE · 48 H GEMESSEN + 7 TAGE PROGNOSE</Text>
       <DepthChart measured={measured} projected={projected} nowT={current.t} dayLabel={dayTick} />
       <Text style={s.fine}>
-        Prognose ≈ Messwert + Neuschnee − Schmelze (Schätzung). Station und Spot können in der Höhe abweichen.
+        Gemessen: {SOURCES.snowStation} · Prognose ≈ Messwert + Neuschnee ({SOURCES.meteoblue}) − Schmelze (Schätzung).
+        Station und Spot können in der Höhe abweichen.
       </Text>
     </View>
   );
@@ -95,19 +102,20 @@ function DayHours({ day, nowTime }: { day: DaySummary; nowTime?: string }) {
         })}
       </ScrollView>
       <Text style={[s.fine, { marginTop: 6 }]}>
-        Neuschnee cm/h · Temperatur · Windrichtung und -stärke km/h · Niederschlagswahrscheinlichkeit ab 20 %
+        {SOURCES.meteoblue}: Neuschnee cm/h · Temperatur · Windrichtung und -stärke km/h · Niederschlagswahrscheinlichkeit ab
+        20 %
       </Text>
     </View>
   );
 }
 
-export default function SnowSection({ days, hours, nowIdx, status, elevation, snow }: Props) {
+export default function SnowSection({ days, hours, nowIdx, status, elevation, snow, lat, lon, spotHeight }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
 
   if (status !== "ok") {
     return (
       <View>
-        <SectionTitle title="Schnee-Prognose" subtitle="Meteoblue · Neuschnee" />
+        <SectionTitle title="Schnee-Prognose" subtitle={`${SOURCES.meteoblue} · Neuschnee`} />
         <Pulse style={{ height: 180, borderRadius: 24, backgroundColor: "#c7d2fe" }} />
       </View>
     );
@@ -121,7 +129,7 @@ export default function SnowSection({ days, hours, nowIdx, status, elevation, sn
     <View>
       <SectionTitle
         title="Schnee-Prognose"
-        subtitle={`Meteoblue · geschätzter Neuschnee${elevation ? ` · Modellhöhe ${elevation} m` : ""}`}
+        subtitle={`${SOURCES.meteoblue} · geschätzter Neuschnee${elevation ? ` · Modellhöhe ${elevation} m` : ""}`}
       />
       <Gradient colors={SNOW_BG} style={s.box}>
         {/* flakes */}
@@ -175,7 +183,7 @@ export default function SnowSection({ days, hours, nowIdx, status, elevation, sn
 
         <View style={s.white}>
           <Text style={s.whiteTitle}>Nächste 72 Stunden</Text>
-          <Text style={s.whiteSub}>Neuschnee cm/h · Temperatur</Text>
+          <Text style={s.whiteSub}>{SOURCES.meteoblue} · Neuschnee cm/h · Temperatur</Text>
           <ComboChart
             height={180}
             data={next72.map((h) => ({ bar: h.snow, barColor: "#818cf8", line: h.temp }))}
@@ -187,6 +195,8 @@ export default function SnowSection({ days, hours, nowIdx, status, elevation, sn
             zeroLine
           />
         </View>
+
+        {lat != null && lon != null && <SnowlineChart lat={lat} lon={lon} spotHeight={spotHeight} forecast={hours} />}
 
         <Text style={s.fine}>Schätzung aus Niederschlag × Schneeanteil (1 mm ≈ 1 cm Neuschnee). Keine Schneehöhe.</Text>
       </Gradient>
