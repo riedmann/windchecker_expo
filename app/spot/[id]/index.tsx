@@ -107,7 +107,7 @@ export default function SpotScreen() {
     { id: "webcams", label: `Webcams · ${webcams.length}`, icon: "video" },
     winter && { id: "schnee", label: "Schnee", icon: "snowflake" },
     !winter && { id: "prognose", label: "Prognose", icon: "chart-bar" },
-    { id: "radar", label: winter ? "Radar" : "Windkarte", icon: "map-marker-radius" },
+    { id: "radar", label: winter ? "Radar" : "Messwerte", icon: "map-marker-radius" },
     { id: "meteoswiss", label: "MeteoSwiss", icon: "weather-partly-rainy" },
     reports.length > 0 && { id: "report", label: "Reports", icon: "file-document-outline" },
     { id: "history", label: "History", icon: "history" },
